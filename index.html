@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MOMENTUM</title>
+<meta name="description" content="A daily tracker for workouts, tasks, water, food and weight.">
+<meta name="theme-color" id="theme-color" content="#EDF1F5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MOMENTUM">
+<script>try { var t = localStorage.getItem('momentum-log-v1-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
@@ -73,12 +81,57 @@ button { cursor: pointer; }
 .sync[data-state="busy"]::before { background: var(--kcal); animation: blink 1s infinite; }
 .sync[data-state="warn"]::before { background: var(--over); }
 @keyframes blink { 50% { opacity: .3; } }
+.tools { display: flex; align-items: center; gap: 12px; position: relative; }
+.tools .nav-btn svg { width: 18px; height: 18px; }
+.menu { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; width: min(300px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 14px; display: grid; gap: 10px; animation: enter .2s cubic-bezier(.2,.8,.3,1); }
+.menu .seg { width: 100%; }
+.menu .seg button { flex: 1; }
+.menu-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-weight: 500; transition: background .15s; }
+.menu-item:hover { background: var(--track); }
+.menu-item svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 13px; align-items: center; }
+.keys dt { display: flex; gap: 4px; }
+.keys dd { margin: 0; color: var(--muted); }
+kbd { font-family: var(--font-body); font-size: 11.5px; font-weight: 600; min-width: 22px; text-align: center; padding: 2px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--bg); }
 
 /* ---------- Day header ---------- */
 .day {
   display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow);
+  background: radial-gradient(120% 150% at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%), var(--surface);
+  border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow);
 }
+.day-main { min-width: 0; }
+.greet { color: var(--muted); font-size: 13px; }
+
+/* Week strip: one button per day, each with a mini completion ring. */
+.week { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.wk { border: 1px solid transparent; background: transparent; border-radius: 12px; padding: 6px 2px 8px; display: grid; justify-items: center; gap: 5px; min-width: 0; transition: background .15s, border-color .15s, transform .12s; }
+.wk:hover { background: var(--bg); }
+.wk:active { transform: scale(.94); }
+.wk .wd { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.wk.today .wd { color: var(--accent); }
+.wk.sel { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.mini { position: relative; width: 36px; height: 36px; }
+.mini svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.mini circle { fill: none; stroke-width: 4; }
+.mini .bg { stroke: var(--track); }
+.mini .fg { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 87.96; stroke-dashoffset: 87.96; transition: stroke-dashoffset .7s cubic-bezier(.22,1,.36,1), stroke .3s; }
+.wk.full .mini .fg { stroke: var(--good); }
+.mini span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.wk.future .mini span { color: var(--muted); }
+.dots { display: flex; gap: 3px; height: 5px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--track); transition: background .3s; }
+.dots i.water.on { background: var(--water); }
+.dots i.food.on { background: var(--kcal); }
+.dots i.food.over { background: var(--over); }
+.dots i.wt.on { background: var(--weight); }
+
+/* Day change: content slides in from the side you moved toward. */
+.slide-next #day-title, .slide-next .grid { animation: slideNext .38s cubic-bezier(.2,.8,.3,1); }
+.slide-prev #day-title, .slide-prev .grid { animation: slidePrev .38s cubic-bezier(.2,.8,.3,1); }
+@keyframes slideNext { from { opacity: 0; transform: translateX(22px); } }
+@keyframes slidePrev { from { opacity: 0; transform: translateX(-22px); } }
 .day-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .day h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 6vw, 46px); line-height: 1; margin: 4px 0 0; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
 .nav-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; transition: transform .15s, background .15s; }
@@ -110,7 +163,8 @@ button { cursor: pointer; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #card-water { grid-column: 1 / -1; }
 }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; box-shadow: 0 1px 2px rgba(20,32,48,.04); transition: border-color .25s, box-shadow .25s; }
+.card:hover, .card:focus-within { border-color: color-mix(in srgb, var(--c) 32%, var(--line)); box-shadow: var(--shadow); }
 .card-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
 .card-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
 .card-icon svg { width: 18px; height: 18px; }
@@ -314,8 +368,10 @@ button { cursor: pointer; }
 #chart-water { --c: var(--water); }
 #chart-kcal { --c: var(--kcal); }
 
-.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 13.5px; max-width: calc(100% - 32px); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 20; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 13.5px; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.22); transition: opacity .25s, transform .25s; pointer-events: none; z-index: 20; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast-act { flex: none; border: 0; border-radius: 8px; padding: 5px 12px; margin: -4px -8px -4px 0; font-weight: 700; color: inherit; background: color-mix(in srgb, var(--bg) 18%, transparent); }
+.toast-act:hover { background: color-mix(in srgb, var(--bg) 30%, transparent); }
 
 body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; }
 
@@ -330,6 +386,9 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
   .ring-center .num { font-size: 32px; }
   .board { padding: 18px; }
   .icon-btn { opacity: 1; }
+  .week { gap: 2px; }
+  .mini { width: 32px; height: 32px; }
+  .sync { font-size: 0; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
@@ -343,16 +402,46 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 8-10"/><path d="M15 5h5v5"/></svg>
       MOMENTUM
     </div>
-    <div class="sync" id="sync" data-state="busy">Loading your log…</div>
+    <div class="tools">
+      <div class="sync" id="sync" data-state="busy">Loading your log…</div>
+      <button class="nav-btn" id="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu" aria-label="Settings, backup and shortcuts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+      <div class="menu" id="menu" hidden>
+        <div class="label">Theme</div>
+        <div class="seg" id="theme-seg" role="group" aria-label="Theme">
+          <button type="button" data-theme="auto">Auto</button>
+          <button type="button" data-theme="light">Light</button>
+          <button type="button" data-theme="dark">Dark</button>
+        </div>
+        <hr>
+        <div class="label">Backup</div>
+        <button class="menu-item" id="export-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download a backup</button>
+        <button class="menu-item" id="import-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restore from a backup…</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <hr>
+        <div class="label">Keyboard shortcuts</div>
+        <dl class="keys">
+          <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Previous / next day</dd>
+          <dt><kbd>T</kbd></dt><dd>Back to today</dd>
+          <dt><kbd>/</kbd></dt><dd>Search foods</dd>
+          <dt><kbd>W</kbd></dt><dd>Add a glass of water</dd>
+          <dt><kbd>⇧</kbd><kbd>W</kbd></dt><dd>Remove a glass</dd>
+          <dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>Undo a removal</dd>
+          <dt><kbd>?</kbd></dt><dd>Open this menu</dd>
+        </dl>
+      </div>
+    </div>
   </div>
 
   <main class="wrap" style="gap:16px">
     <section class="day" aria-label="Selected day">
-      <div>
+      <div class="day-main">
         <div class="day-nav">
           <button class="nav-btn" id="prev-day" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button class="nav-btn" id="next-day" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
           <span class="label" id="day-eyebrow">Today</span>
+          <span class="greet" id="greet"></span>
           <button class="pill-btn" id="today-btn" hidden>Back to today</button>
         </div>
         <h1 id="day-title">Today</h1>
@@ -370,6 +459,7 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
         <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="ring-fg" cx="60" cy="60" r="52"/></svg>
         <div class="ring-center"><div class="num"><span id="ring-num" data-v="0">0</span><small>%</small></div><div class="sub" id="ring-sub">Nothing planned</div></div>
       </div>
+      <nav class="week" id="week" aria-label="This week"></nav>
     </section>
 
     <div class="grid">
@@ -597,7 +687,7 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
     </section>
   </main>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"><span id="toast-msg"></span><button class="toast-act" id="toast-act" type="button" hidden>Undo</button></div>
 
 <script>
 (() => {
@@ -719,11 +809,36 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
   function saveSettings() { scheduleSave('settings'); render(); }
 
   /* ---------- UI helpers ---------- */
-  function setSync(s, text) { const el = $('#sync'); el.dataset.state = s; el.textContent = text; }
-  let toastTimer;
-  function toast(msg) {
-    const el = $('#toast'); el.textContent = msg; el.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3800);
+  function setSync(s, text) { const el = $('#sync'); el.dataset.state = s; el.textContent = text; el.title = text; }
+  // `action` ({ label, fn }) adds a button to the toast, e.g. Undo. It stays usable while the toast is up.
+  let toastTimer, toastAction = null;
+  function toast(msg, action) {
+    const el = $('#toast'), btn = $('#toast-act');
+    $('#toast-msg').textContent = msg;
+    toastAction = action || null;
+    btn.hidden = !action;
+    if (action) btn.textContent = action.label;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    let ms = 3800;
+    if (action) ms = 6500;
+    toastTimer = setTimeout(hideToast, ms);
+  }
+  function hideToast() { $('#toast').classList.remove('show'); toastAction = null; }
+  function runToastAction() {
+    const a = toastAction;
+    if (!a) return false;
+    hideToast();
+    a.fn();
+    return true;
+  }
+  $('#toast-act').addEventListener('click', runToastAction);
+
+  // Changes a day and offers to put it back the way it was.
+  function changeWithUndo(key, msg, fn) {
+    const before = clone(getDay(key, true));
+    mutateDay(key, fn);
+    toast(msg, { label: 'Undo', fn: () => { state.days[key] = before; scheduleSave(); render(); } });
   }
   function countTo(el, to, fmt = v => nf.format(Math.round(v))) {
     const from = el.dataset.v == null ? to : +el.dataset.v;
@@ -808,6 +923,67 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
     $('#meta-water').textContent = `${day.water} of ${state.settings.waterGoal} glasses`;
     $('#meta-kcal').textContent = `${nf.format(kcalOf(day))} kcal`;
     $('#meta-protein').textContent = `${fmtAmt(macroOf(day, 'protein'), 'g')} g`;
+    let greet = '';
+    if (diff === 0) greet = greeting();
+    $('#greet').textContent = greet;
+    renderWeek();
+  }
+  function greeting() {
+    const h = new Date().getHours();
+    if (h < 5) return 'Up late';
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  // Monday-to-Sunday week around the selected day.
+  const MINI_C = 87.96;
+  function renderWeek() {
+    const box = $('#week');
+    const dow = (parseKey(state.view).getDay() + 6) % 7;
+    const start = addDays(state.view, -dow);
+    if (!box.children.length) {
+      for (let i = 0; i < 7; i++) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'wk';
+        b.innerHTML = '<span class="wd"></span><span class="mini"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="14"/><circle class="fg" cx="18" cy="18" r="14"/></svg><span></span></span><span class="dots" aria-hidden="true"><i class="water"></i><i class="food"></i><i class="wt"></i></span>';
+        box.appendChild(b);
+      }
+    }
+    [...box.children].forEach((b, i) => {
+      const k = addDays(start, i), dt = parseKey(k);
+      const saved = state.days[k];
+      let c = { done: 0, total: 0 };
+      if (saved) c = completion(saved);
+      else if (k >= state.today) c = completion(getDay(k));
+      let p = 0;
+      if (c.total) p = c.done / c.total;
+      b.dataset.k = k;
+      b.classList.toggle('sel', k === state.view);
+      b.classList.toggle('today', k === state.today);
+      b.classList.toggle('future', k > state.today);
+      b.classList.toggle('full', c.total > 0 && c.done === c.total);
+      b.querySelector('.wd').textContent = dt.toLocaleDateString(undefined, { weekday: 'short' });
+      b.querySelector('.mini span').textContent = dt.getDate();
+      b.querySelector('.fg').style.strokeDashoffset = (MINI_C * (1 - p)).toFixed(2);
+      const water = !!(saved && saved.water >= state.settings.waterGoal);
+      const kcal = saved ? kcalOf(saved) : 0;
+      const weighed = !!(saved && saved.weight);
+      b.querySelector('.water').classList.toggle('on', water);
+      b.querySelector('.food').classList.toggle('on', kcal > 0);
+      b.querySelector('.food').classList.toggle('over', kcal > state.settings.calorieGoal);
+      b.querySelector('.wt').classList.toggle('on', weighed);
+      const bits = [];
+      if (c.total) bits.push(`${c.done} of ${c.total} done`);
+      else bits.push('nothing planned');
+      if (water) bits.push('water goal reached');
+      if (kcal) bits.push(`${nf.format(kcal)} kcal`);
+      if (weighed) bits.push('weighed in');
+      const label = `${fmtDate(k)}: ${bits.join(', ')}`;
+      b.title = label; b.setAttribute('aria-label', label);
+      if (k === state.view) b.setAttribute('aria-current', 'date');
+      else b.removeAttribute('aria-current');
+    });
   }
 
   function renderChecklist(kind, day) {
@@ -1236,7 +1412,11 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
       const li = e.target.closest('.item'); if (!li || li.classList.contains('leave')) return;
       if (e.target.closest('.check')) toggleItem(kind, li.dataset.id);
       else if (e.target.closest('.repeat')) toggleRepeat(kind, li.dataset.id);
-      else if (e.target.closest('.del')) mutateDay(state.view, d => { d[kind] = d[kind].filter(x => x.id !== li.dataset.id); });
+      else if (e.target.closest('.del')) {
+        const it = getDay(state.view)[kind].find(x => x.id === li.dataset.id);
+        if (!it) return;
+        changeWithUndo(state.view, `Removed "${it.name}".`, d => { d[kind] = d[kind].filter(x => x.id !== it.id); });
+      }
     });
   });
   $('#workout-form').addEventListener('submit', e => {
@@ -1454,7 +1634,10 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
   });
   $('#meals-list').addEventListener('click', e => {
     const li = e.target.closest('.meal');
-    if (li && e.target.closest('.del')) mutateDay(state.view, d => { d.meals = d.meals.filter(m => m.id !== li.dataset.id); });
+    if (!li || !e.target.closest('.del')) return;
+    const m = getDay(state.view).meals.find(x => x.id === li.dataset.id);
+    if (!m) return;
+    changeWithUndo(state.view, `Removed ${m.name.split(',')[0]} (${nf.format(m.kcal)} kcal).`, d => { d.meals = d.meals.filter(x => x.id !== m.id); });
   });
 
   $('#weight-form').addEventListener('submit', e => {
@@ -1466,7 +1649,7 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
     $('#weight-input').blur();
     toast(had ? `Updated to ${v.toFixed(1)} ${wUnit()}.` : `Logged ${v.toFixed(1)} ${wUnit()}.`);
   });
-  $('#weight-clear').addEventListener('click', () => mutateDay(state.view, d => { d.weight = null; }));
+  $('#weight-clear').addEventListener('click', () => changeWithUndo(state.view, "Removed this day's weight.", d => { d.weight = null; }));
   $('#weight-goal').addEventListener('change', e => {
     const raw = e.target.value.trim(), v = +raw, [lo, hi] = WEIGHT_LIMITS[wUnit()];
     if (raw === '') state.settings.weightGoal = null;
@@ -1493,7 +1676,133 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
     if (v >= 500 && v <= 10000) { state.settings.calorieGoal = v; saveSettings(); } else e.target.value = state.settings.calorieGoal;
   });
 
-  const goTo = k => { state.view = k; render(); };
+  function goTo(k) {
+    if (k === state.view) return;
+    const main = $('main');
+    let dir = 'slide-prev';
+    if (k > state.view) dir = 'slide-next';
+    state.view = k;
+    closePick();
+    render();
+    if (reduce) return;
+    main.classList.remove('slide-next', 'slide-prev');
+    void main.offsetWidth;
+    main.classList.add(dir);
+  }
+  $('main').addEventListener('animationend', e => {
+    if (e.target.classList.contains('grid')) $('main').classList.remove('slide-next', 'slide-prev');
+  });
+  $('#week').addEventListener('click', e => {
+    const b = e.target.closest('.wk'); if (b) goTo(b.dataset.k);
+  });
+
+  // Swipe sideways on a phone to change days.
+  let touch = null;
+  $('main').addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    if (e.touches.length !== 1 || e.target.closest('input, select, textarea, .plot, .results')) { touch = null; return; }
+    touch = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { passive: true });
+  $('main').addEventListener('touchend', e => {
+    if (!touch) return;
+    const t = e.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    const quick = Date.now() - touch.t < 600;
+    touch = null;
+    if (!quick || Math.abs(dx) <= 70 || Math.abs(dy) >= Math.abs(dx) * 0.5) return;
+    if (dx < 0) goTo(addDays(state.view, 1));
+    else goTo(addDays(state.view, -1));
+  }, { passive: true });
+
+  /* ---------- Menu: theme, backup, shortcuts ---------- */
+  const THEME_KEY = LS_KEY + '-theme';
+  function applyTheme(t) {
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('#theme-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === (t || 'auto')));
+    $('#theme-color').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  }
+  function currentTheme() {
+    try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; }
+  }
+  $('#theme-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-theme]'); if (!b) return;
+    try {
+      if (b.dataset.theme === 'auto') localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, b.dataset.theme);
+    } catch (err) {}
+    applyTheme(b.dataset.theme);
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(currentTheme()));
+
+  function setMenu(open) {
+    $('#menu').hidden = !open;
+    $('#menu-btn').setAttribute('aria-expanded', open);
+    if (open) $('#theme-seg button[aria-pressed="true"]').focus();
+  }
+  $('#menu-btn').addEventListener('click', () => setMenu($('#menu').hidden));
+  document.addEventListener('click', e => {
+    if (!$('#menu').hidden && !e.target.closest('.tools')) setMenu(false);
+  });
+
+  $('#export-btn').addEventListener('click', () => {
+    if (saveTimer) { clearTimeout(saveTimer); flush(); }
+    const blob = new Blob([JSON.stringify({ app: 'MOMENTUM', version: 1, exported: new Date().toISOString(), settings: state.settings, days: state.days }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `momentum-backup-${state.today}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setMenu(false);
+    toast(`Backup downloaded with ${Object.keys(state.days).length} days.`);
+  });
+  $('#import-btn').addEventListener('click', () => $('#import-file').click());
+  $('#import-file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let o;
+    try { o = JSON.parse(await file.text()); } catch (err) { o = null; }
+    if (!o || typeof o.settings !== 'object' || typeof o.days !== 'object' || !o.settings || !o.days) {
+      toast("That file isn't a MOMENTUM backup.");
+      return;
+    }
+    const n = Object.keys(o.days).length;
+    if (!confirm(`Replace everything in this browser with the backup (${n} days)?`)) return;
+    const prev = clone({ settings: state.settings, days: state.days });
+    const restore = src => {
+      state.settings = normSettings(src.settings);
+      state.days = {};
+      for (const k in src.days) if (/^\d{4}-\d{2}-\d{2}$/.test(k)) state.days[k] = normDay(src.days[k], k);
+      recentSig = '';
+      scheduleSave();
+      render();
+    };
+    restore(o);
+    setMenu(false);
+    toast(`Restored ${n} days from the backup.`, { label: 'Undo', fn: () => restore(prev) });
+  });
+
+  /* ---------- Keyboard shortcuts ---------- */
+  document.addEventListener('keydown', e => {
+    const typing = e.target.closest('input, select, textarea, [contenteditable]');
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing) {
+      if (runToastAction()) e.preventDefault();
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (!$('#menu').hidden) { setMenu(false); $('#menu-btn').focus(); }
+      else if (picked && !typing) closePick();
+      return;
+    }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowLeft') goTo(addDays(state.view, -1));
+    else if (e.key === 'ArrowRight') goTo(addDays(state.view, 1));
+    else if (e.key === 't' || e.key === 'T') goTo(state.today);
+    else if (e.key === '/') { e.preventDefault(); $('#food-q').focus(); $('#food-q').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); }
+    else if (e.key === 'w') setWater(getDay(state.view).water + 1);
+    else if (e.key === 'W') setWater(getDay(state.view).water - 1);
+    else if (e.key === '?') { e.preventDefault(); setMenu(true); }
+  });
   $('#prev-day').addEventListener('click', () => goTo(addDays(state.view, -1)));
   $('#next-day').addEventListener('click', () => goTo(addDays(state.view, 1)));
   $('#today-btn').addEventListener('click', () => goTo(state.today));
@@ -1528,6 +1837,11 @@ body.locked main { pointer-events: none; opacity: .65; transition: opacity .3s; 
 
   async function init() {
     try { const r = +localStorage.getItem(LS_KEY + '-range'); if ([7, 14, 30].includes(r)) state.range = r; } catch (e) {}
+    applyTheme(currentTheme());
+    // Offline support and "Add to Home Screen". Service workers don't run on file:// pages.
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
     document.body.classList.add('locked');
     render();
     loadFoods();
