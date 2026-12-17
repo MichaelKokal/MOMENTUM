@@ -14,6 +14,12 @@ A daily progress tracker for workouts, tasks, water and food. Plan your days ahe
 - **Daily goals.** Calorie and macro goals start at the FDA Daily Values and can be changed.
 - **Fresh page every day.** At midnight the tracker moves to a new day with your daily routine ready to check off.
 - **Progress over time.** Charts for checklist completion, water, calories and protein over the last 7, 14 or 30 days, plus your current streak and averages.
+- **Week at a glance.** A Monday-to-Sunday strip under the date shows each day's completion ring, with dots for water goal, food logged and weigh-ins. Tap a day to jump to it.
+- **Quick to move around.** Swipe sideways on a phone, or use the arrow keys, to change days. Press `?` for all keyboard shortcuts (`T` today, `/` food search, `W` add water).
+- **Undo.** Removing a workout, task, food or weigh-in shows an Undo button (or press Ctrl+Z).
+- **Light, dark or automatic theme**, from the settings menu in the top right.
+- **Backups.** Download your whole log as a JSON file and restore it on another device or browser.
+- **Installable and offline.** Add it to your home screen or install it from the browser. It keeps working without a connection, food search included.
 - **Animated** progress bars, rings, checkmarks and water glasses (turned off when your system asks for reduced motion).
 
 Everything is saved in your browser's local storage. Nothing is sent to a server.
@@ -28,7 +34,7 @@ npx serve .
 
 Then open the address it prints. Opening `index.html` directly from disk won't load the food database, because browsers block `fetch` on `file://` pages.
 
-It also works as-is on GitHub Pages.
+It also works as-is on GitHub Pages. When you change `index.html` or `data/foods.json`, bump `CACHE` in `sw.js` so installed copies pick up the new files.
 
 ## Nutrition data
 
